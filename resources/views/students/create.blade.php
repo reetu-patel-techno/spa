@@ -15,7 +15,7 @@
     <div class="row g-3">
 
       <div class="col-md-6">
-        <label class="form-label">Full Name</label>
+        <label class="form-label">Full Name <span class="text-danger">*</span></label>
         <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}">
         @error('name')
           <div class="invalid-feedback">{{ $message }}</div>
@@ -23,7 +23,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Email</label>
+        <label class="form-label">Email <span class="text-danger">*</span></label>
         <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}">
         @error('email')
           <div class="invalid-feedback">{{ $message }}</div>
@@ -31,7 +31,7 @@
       </div>
 
       <div class="col-md-6 position-relative">
-        <label class="form-label">Password</label>
+        <label class="form-label">Password <span class="text-danger">*</span></label>
         <div class="input-group">
           <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" id="password">
           <span class="input-group-text" id="togglePassword" style="cursor:pointer">
@@ -47,7 +47,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Phone</label>
+        <label class="form-label">Phone <span class="text-danger">*</span></label>
         <input type="tel" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="1234567890">
         @error('phone')
           <div class="invalid-feedback">{{ $message }}</div>
@@ -55,7 +55,7 @@
       </div>
 
       <div class="col-md-4">
-        <label class="form-label">Age</label>
+        <label class="form-label">Age <span class="text-danger">*</span></label>
         <input type="number" name="age" class="form-control @error('age') is-invalid @enderror" value="{{ old('age') }}">
         @error('age')
           <div class="invalid-feedback">{{ $message }}</div>
@@ -63,7 +63,7 @@
       </div>
 
       <div class="col-md-4">
-        <label class="form-label">Date of Birth</label>
+        <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
         <input type="text" name="dob" class="form-control datepicker @error('dob') is-invalid @enderror" value="{{ old('dob') }}">
         @error('dob')
           <div class="invalid-feedback">{{ $message }}</div>
@@ -71,7 +71,7 @@
       </div>
 
       <div class="col-md-4">
-        <label class="form-label">Preferred Time</label>
+        <label class="form-label">Preferred Time <span class="text-danger">*</span></label>
         <input type="time" name="preferred_time" class="form-control @error('preferred_time') is-invalid @enderror" value="{{ old('preferred_time') }}">
         @error('preferred_time')
           <div class="invalid-feedback">{{ $message }}</div>
@@ -79,7 +79,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label d-block">Gender</label>
+        <label class="form-label d-block">Gender <span class="text-danger">*</span></label>
         <div class="form-check form-check-inline">
           <input type="radio" name="gender" value="male" class="form-check-input @error('gender') is-invalid @enderror" {{ old('gender')=='male' ? 'checked' : '' }}>
           <label class="form-check-label">Male</label>
@@ -94,7 +94,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Skills (choose at least 1)</label>
+        <label class="form-label">Skills (choose at least 1) <span class="text-danger">*</span></label>
         @php $oldSkills = old('skills', []); @endphp
         <div class="form-check form-check-inline">
           <input type="checkbox" name="skills[]" value="PHP" class="form-check-input" {{ in_array('PHP', $oldSkills) ? 'checked' : '' }}>
@@ -114,7 +114,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Country</label>
+        <label class="form-label">Country <span class="text-danger">*</span></label>
         <select name="country" class="form-select select2 @error('country') is-invalid @enderror">
           <option value="">Select Country</option>
           <option value="India" {{ old('country')=='India' ? 'selected' : '' }}>India</option>
@@ -127,7 +127,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Languages Known</label>
+        <label class="form-label">Languages Known <span class="text-danger">*</span></label>
         @php $oldLanguages = old('languages', []); @endphp
         <select name="languages[]" class="form-select select2 @error('languages') is-invalid @enderror" multiple>
           <option value="English" {{ in_array('English', $oldLanguages) ? 'selected' : '' }}>English</option>
@@ -140,7 +140,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Profile Photo (jpg/png)</label>
+        <label class="form-label">Profile Photo (jpg/png) <span class="text-danger">*</span></label>
         <input type="file" name="photo" class="form-control @error('photo') is-invalid @enderror" id="photo">
         <img id="photoPreview" src="" alt="Preview" style="display:none; margin-top:10px; max-width:100px;">
         @error('photo')
@@ -149,7 +149,7 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Favorite Color</label>
+        <label class="form-label">Favorite Color <span class="text-danger">*</span></label>
         <input type="color" name="fav_color" class="form-control form-control-color @error('fav_color') is-invalid @enderror" value="{{ old('fav_color') }}">
         @error('fav_color')
           <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -157,7 +157,7 @@
       </div>
 
       <div class="col-md-12">
-        <label class="form-label">About Student</label>
+        <label class="form-label">About Student <span class="text-danger">*</span></label>
         <textarea name="about" class="form-control @error('about') is-invalid @enderror" rows="4">{{ old('about') }}</textarea>
         @error('about')
           <div class="invalid-feedback">{{ $message }}</div>

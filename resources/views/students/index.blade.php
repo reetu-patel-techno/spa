@@ -39,32 +39,12 @@ $(function() {
         serverSide: true,
         ajax: '{{ route('students.index') }}',
         columns: [
-            { data: 'id', name: 'id' },
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
             { data: 'name', name: 'name' },
             { data: 'email', name: 'email' },
             { data: 'created_at', name: 'created_at' },
-            { 
-                data: 'action', 
-                name: 'action', 
-                orderable: false, 
-                searchable: false,
-                render: function (data, type, row) {
-                    return `
-                        <a href="/students/${row.id}/edit" class="btn btn-sm btn-outline-primary me-1">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
-                        <form action="/students/${row.id}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger delete-btn">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </form>
-                    `;
-                }
-            }
+            { data: 'action', name: 'action', orderable: false, searchable: false },
         ],
-        order: [[0, 'desc']],
     });
 
     // Confirm before delete

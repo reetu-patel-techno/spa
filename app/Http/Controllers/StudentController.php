@@ -21,14 +21,33 @@ class StudentController extends Controller
             if ($request->ajax()) {
                 $students = Student::select(['id', 'name', 'email', 'created_at']);
                 return DataTables::of($students)
-                    ->addColumn('action', function($row){
-                        $btn = '<a href="'.route('students.edit', $row->id).'" class="btn btn-sm btn-primary">Edit</a>';
-                        $btn .= ' <a href="'.route('students.destroy', $row->id).'" class="btn btn-sm btn-danger">Delete</a>';
-                        return $btn;
+                    ->addIndexColumn()
+                    ->addColumn('action', function($student){
+                        $editUrl = route('students.edit', base64_encode($student->id));
+                        $deleteUrl = route('students.destroy', base64_encode($student->id));
+
+                        $csrf = csrf_field();
+                        $method = method_field('DELETE');
+
+                        $buttons = <<<HTML
+                        <a href="{$editUrl}" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <form action="{$deleteUrl}" method="POST" class="d-inline-block" onsubmit="return confirm('Are you sure you want to delete this student?');">
+                            {$csrf}
+                            {$method}
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        HTML;
+
+                        return $buttons;
                     })
                     ->rawColumns(['action'])
                     ->make(true);
             }
+            
             return view('students.index');
         }catch (\Exception $e) {
             Log::error('Failed to load students list page: '.$e->getMessage());
@@ -74,9 +93,15 @@ class StudentController extends Controller
         }
     }
 
-    public function edit(Student $student)
+    public function edit($id)
     {
         try {
+            $student = Student::findOrFail(base64_decode($id));
+
+            if (!$student) {
+                return redirect()->back()->with('error', 'Student not found.');
+            }
+
             return view('students.edit', compact('student'));
         } catch (\Exception $e) {
             Log::error('Failed to load edit student page: '.$e->getMessage());
@@ -84,43 +109,65 @@ class StudentController extends Controller
         }
     }
 
-    public function update(Request $request, Student $student)
-    { 
-        DB::beginTransaction();
-        try {
-            $data = $request->validate([
-                'name'       => 'required|string|max:100',
-                'email'      => 'required|email|unique:students,email,' . $student->id,
-                'gender'     => 'required|in:male,female',
-                'subjects'   => 'array',
-                'country'    => 'required|string',
-                'hobbies'    => 'array',
-                'profile'    => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            ]);
+    public function update(UpdateRequest $request, $id)
+    {
+        $decodedId = base64_decode($id);
 
-            if ($request->hasFile('profile')) {
-                $data['profile'] = $request->file('profile')->store('students', 'public');
+        $student = Student::find($decodedId);
+
+        if (!$student) {
+            return redirect()->back()->with('error', 'Student not found.');
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $data = $request->validated();
+
+            if (!empty($data['password'])) {
+                $data['password'] = Hash::make($data['password']);
+            } else {
+                unset($data['password']);
             }
 
-            $data['subjects'] = json_encode($data['subjects'] ?? []);
-            $data['hobbies'] = json_encode($data['hobbies'] ?? []);
+            if ($request->hasFile('photo')) {
+                if ($student->photo && \Storage::disk('public')->exists($student->photo)) {
+                    \Storage::disk('public')->delete($student->photo);
+                }
+
+                $data['photo'] = $request->file('photo')->store('students', 'public');
+            }
+
+            $data['skills'] = json_encode($data['skills'] ?? []);
+            $data['languages'] = json_encode($data['languages'] ?? []);
 
             $student->update($data);
 
+            DB::commit();
+
             return redirect()->route('students.index')->with('success', 'Student updated successfully.');
+            
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Student updatation failed: '.$e->getMessage());
+            Log::error('Student update failed: '.$e->getMessage());
+
             return redirect()->back()
                             ->withInput()
                             ->with('error', 'Something went wrong! Please try again.');
         }
-        
     }
 
-    public function destroy(Student $student)
+    public function destroy($id)
     {
+        $decodedId = base64_decode($id);
+
+        $student = Student::find($decodedId);
+
+        if (!$student) {
+            return redirect()->back()->with('error', 'Student not found.');
+        }
+
         $student->delete();
-        return back()->with('success', 'Student deleted successfully.');
+        return redirect()->back()->with('success', 'Student deleted successfully.');
     }
 }
