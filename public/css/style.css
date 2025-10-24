@@ -1,0 +1,24 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+#sidebar {
+    min-height: 100vh;
+    background-color: #343a40;
+    color: #fff;
+    transition: all 0.3s;
+}
+#sidebar .nav-link {
+    color: #adb5bd;
+    padding: 10px 20px;
+    font-weight: 500;
+}
+#sidebar .nav-link:hover {
+    background-color: #495057;
+    color: #fff;
+}
+#sidebar .nav-link.active {
+    background-color: #495057;
+    color: #fff;
+}
