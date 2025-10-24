@@ -8,16 +8,28 @@ use App\Traits\ImageHelperTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Requests\Student\StoreRequest;
+use App\Http\Requests\Student\UpdateRequest;
+use Yajra\DataTables\Facades\DataTables;
 
 class StudentController extends Controller
 {
     use ImageHelperTrait;
 
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $students = Student::latest()->get();
-            return view('students.index', compact('students'));
+            if ($request->ajax()) {
+                $students = Student::select(['id', 'name', 'email', 'created_at']);
+                return DataTables::of($students)
+                    ->addColumn('action', function($row){
+                        $btn = '<a href="'.route('students.edit', $row->id).'" class="btn btn-sm btn-primary">Edit</a>';
+                        $btn .= ' <a href="'.route('students.destroy', $row->id).'" class="btn btn-sm btn-danger">Delete</a>';
+                        return $btn;
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+            }
+            return view('students.index');
         }catch (\Exception $e) {
             Log::error('Failed to load students list page: '.$e->getMessage());
             return redirect()->back()->with('error', 'Unable to load the students list. Please try again.');
